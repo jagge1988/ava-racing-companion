@@ -50,10 +50,26 @@ public sealed class TelemetrySessionTrackerTests
                 LapDistMeters = i * 2.5f,
                 Lat = 50.4372,
                 Lon = 5.9714,
+                AltMeters = 412.5f,
+                YawRad = 1.25f,
+                PitchRad = -0.02f,
+                RollRad = 0.04f,
+                YawRateRadPerSec = 0.35f,
+                LatAccelMs2 = 14.2f,
+                LongAccelMs2 = -12.5f,
                 SpeedMetersPerSec = 50f,
                 Throttle = 1.0f,
                 Brake = i < 20 ? 0.8f : 0f,
+                Clutch = 0f,
                 SteeringWheelAngleRad = 0.15f,
+                SteeringWheelTorqueNm = 8.4f,
+                BrakeBiasPct = 55.2f,
+                TcLevel = 3,
+                AbsLevel = 4,
+                LfShockDeflMeters = 0.025f,
+                RfShockDeflMeters = 0.022f,
+                LrShockDeflMeters = 0.018f,
+                RrShockDeflMeters = 0.019f,
                 VelocityX = 50f,
                 VelocityY = 2.5f,
                 Gear = 4,
@@ -101,6 +117,10 @@ public sealed class TelemetrySessionTrackerTests
         Assert.Equal(120, completed.TraceUpload.TimeMs.Count);
         Assert.Equal(120, completed.TraceUpload.LapDistM.Count);
         Assert.Equal(120, completed.TraceUpload.SlipAngleDeg.Count);
+        Assert.Equal(412.5, completed.TraceUpload.AltM[0], precision: 1);
+        Assert.Equal(8.4, completed.TraceUpload.SteeringTorqueNm[0], precision: 1);
+        Assert.Equal(55.2, completed.TraceUpload.BrakeBiasPct[0], precision: 1);
+        Assert.Equal(25.0, completed.TraceUpload.ShockDeflLfMm[0], precision: 1);
         Assert.True(completed.TraceUpload.SlipAngleDeg[0] > 2.0);
         Assert.True((completed.TraceUpload.Flags[0] & (byte)TelemetryFlags.Abs) != 0);
         Assert.True((completed.TraceUpload.Flags[110] & (byte)TelemetryFlags.Drs) != 0);

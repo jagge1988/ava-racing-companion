@@ -25,15 +25,31 @@ public sealed record TelemetryFrame
     public float LapDistMeters { get; init; }
     public double Lat { get; init; }
     public double Lon { get; init; }
+    public float AltMeters { get; init; }
+    public float YawRad { get; init; }
+    public float PitchRad { get; init; }
+    public float RollRad { get; init; }
+    public float YawRateRadPerSec { get; init; }
+    public float LatAccelMs2 { get; init; }
+    public float LongAccelMs2 { get; init; }
     public float SpeedMetersPerSec { get; init; }
     public float Throttle { get; init; }
     public float Brake { get; init; }
+    public float Clutch { get; init; }
     public float SteeringWheelAngleRad { get; init; }
+    public float SteeringWheelTorqueNm { get; init; }
     public float VelocityX { get; init; }
     public float VelocityY { get; init; }
     public int Gear { get; init; }
     public float Rpm { get; init; }
     public float FuelLevelLiters { get; init; }
+    public float BrakeBiasPct { get; init; }
+    public int TcLevel { get; init; }
+    public int AbsLevel { get; init; }
+    public float LfShockDeflMeters { get; init; }
+    public float RfShockDeflMeters { get; init; }
+    public float LrShockDeflMeters { get; init; }
+    public float RrShockDeflMeters { get; init; }
     public float TrackTempCelsius { get; init; }
     public int PlayerIncidents { get; init; }
     public int PlayerTireCompound { get; init; }

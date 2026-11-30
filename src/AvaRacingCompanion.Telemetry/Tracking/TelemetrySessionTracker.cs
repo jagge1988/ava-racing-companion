@@ -26,14 +26,31 @@ public sealed class TelemetrySessionTracker
         public readonly List<double> LapDistM = new(8192);
         public readonly List<double> Lat = new(8192);
         public readonly List<double> Lon = new(8192);
+        public readonly List<double> AltM = new(8192);
+        public readonly List<double> YawRad = new(8192);
+        public readonly List<double> PitchRad = new(8192);
+        public readonly List<double> RollRad = new(8192);
+        public readonly List<double> YawRateRadS = new(8192);
+        public readonly List<double> LatAccelMs2 = new(8192);
+        public readonly List<double> LongAccelMs2 = new(8192);
         public readonly List<double> SpeedKmh = new(8192);
         public readonly List<double> Throttle = new(8192);
         public readonly List<double> Brake = new(8192);
+        public readonly List<double> Clutch = new(8192);
         public readonly List<double> SteeringRad = new(8192);
+        public readonly List<double> SteeringTorqueNm = new(8192);
         public readonly List<double> SlipAngleDeg = new(8192);
         public readonly List<int> Gear = new(8192);
         public readonly List<int> Rpm = new(8192);
         public readonly List<double> ErsPct = new(8192);
+        public readonly List<double> FuelL = new(8192);
+        public readonly List<double> BrakeBiasPct = new(8192);
+        public readonly List<int> TcLevel = new(8192);
+        public readonly List<int> AbsLevel = new(8192);
+        public readonly List<double> ShockDeflLfMm = new(8192);
+        public readonly List<double> ShockDeflRfMm = new(8192);
+        public readonly List<double> ShockDeflLrMm = new(8192);
+        public readonly List<double> ShockDeflRrMm = new(8192);
         public readonly List<byte> Flags = new(8192);
 
         public void Clear()
@@ -42,14 +59,31 @@ public sealed class TelemetrySessionTracker
             LapDistM.Clear();
             Lat.Clear();
             Lon.Clear();
+            AltM.Clear();
+            YawRad.Clear();
+            PitchRad.Clear();
+            RollRad.Clear();
+            YawRateRadS.Clear();
+            LatAccelMs2.Clear();
+            LongAccelMs2.Clear();
             SpeedKmh.Clear();
             Throttle.Clear();
             Brake.Clear();
+            Clutch.Clear();
             SteeringRad.Clear();
+            SteeringTorqueNm.Clear();
             SlipAngleDeg.Clear();
             Gear.Clear();
             Rpm.Clear();
             ErsPct.Clear();
+            FuelL.Clear();
+            BrakeBiasPct.Clear();
+            TcLevel.Clear();
+            AbsLevel.Clear();
+            ShockDeflLfMm.Clear();
+            ShockDeflRfMm.Clear();
+            ShockDeflLrMm.Clear();
+            ShockDeflRrMm.Clear();
             Flags.Clear();
         }
     }
@@ -302,14 +336,31 @@ public sealed class TelemetrySessionTracker
                 LapDistM: _trace.LapDistM.ToArray(),
                 Lat: _trace.Lat.ToArray(),
                 Lon: _trace.Lon.ToArray(),
+                AltM: _trace.AltM.ToArray(),
+                YawRad: _trace.YawRad.ToArray(),
+                PitchRad: _trace.PitchRad.ToArray(),
+                RollRad: _trace.RollRad.ToArray(),
+                YawRateRadS: _trace.YawRateRadS.ToArray(),
+                LatAccelMs2: _trace.LatAccelMs2.ToArray(),
+                LongAccelMs2: _trace.LongAccelMs2.ToArray(),
                 SpeedKmh: _trace.SpeedKmh.ToArray(),
                 Throttle: _trace.Throttle.ToArray(),
                 Brake: _trace.Brake.ToArray(),
+                Clutch: _trace.Clutch.ToArray(),
                 SteeringRad: _trace.SteeringRad.ToArray(),
+                SteeringTorqueNm: _trace.SteeringTorqueNm.ToArray(),
                 SlipAngleDeg: _trace.SlipAngleDeg.ToArray(),
                 Gear: _trace.Gear.ToArray(),
                 Rpm: _trace.Rpm.ToArray(),
                 ErsPct: _trace.ErsPct.ToArray(),
+                FuelL: _trace.FuelL.ToArray(),
+                BrakeBiasPct: _trace.BrakeBiasPct.ToArray(),
+                TcLevel: _trace.TcLevel.ToArray(),
+                AbsLevel: _trace.AbsLevel.ToArray(),
+                ShockDeflLfMm: _trace.ShockDeflLfMm.ToArray(),
+                ShockDeflRfMm: _trace.ShockDeflRfMm.ToArray(),
+                ShockDeflLrMm: _trace.ShockDeflLrMm.ToArray(),
+                ShockDeflRrMm: _trace.ShockDeflRrMm.ToArray(),
                 Flags: _trace.Flags.ToArray());
         }
 
@@ -346,14 +397,31 @@ public sealed class TelemetrySessionTracker
         _trace.LapDistM.Add(Math.Round(frame.LapDistMeters, 2));
         _trace.Lat.Add(Math.Round(frame.Lat, 7));
         _trace.Lon.Add(Math.Round(frame.Lon, 7));
+        _trace.AltM.Add(Math.Round(frame.AltMeters, 2));
+        _trace.YawRad.Add(Math.Round(frame.YawRad, 4));
+        _trace.PitchRad.Add(Math.Round(frame.PitchRad, 4));
+        _trace.RollRad.Add(Math.Round(frame.RollRad, 4));
+        _trace.YawRateRadS.Add(Math.Round(frame.YawRateRadPerSec, 4));
+        _trace.LatAccelMs2.Add(Math.Round(frame.LatAccelMs2, 2));
+        _trace.LongAccelMs2.Add(Math.Round(frame.LongAccelMs2, 2));
         _trace.SpeedKmh.Add(Math.Round(frame.SpeedMetersPerSec * 3.6, 2));
         _trace.Throttle.Add(Math.Round(Math.Clamp(frame.Throttle, 0f, 1f) * 100.0, 1));
         _trace.Brake.Add(Math.Round(Math.Clamp(frame.Brake, 0f, 1f) * 100.0, 1));
+        _trace.Clutch.Add(Math.Round(Math.Clamp(frame.Clutch, 0f, 1f) * 100.0, 1));
         _trace.SteeringRad.Add(Math.Round(frame.SteeringWheelAngleRad, 4));
+        _trace.SteeringTorqueNm.Add(Math.Round(frame.SteeringWheelTorqueNm, 2));
         _trace.SlipAngleDeg.Add(TelemetryMath.ComputeSlipAngleDeg(frame.VelocityX, frame.VelocityY));
         _trace.Gear.Add(frame.Gear);
         _trace.Rpm.Add((int)Math.Round(frame.Rpm));
         _trace.ErsPct.Add(Math.Round(Math.Clamp(frame.ErsBatteryPct, 0f, 100f), 1));
+        _trace.FuelL.Add(Math.Round(frame.FuelLevelLiters, 2));
+        _trace.BrakeBiasPct.Add(Math.Round(frame.BrakeBiasPct, 2));
+        _trace.TcLevel.Add(frame.TcLevel);
+        _trace.AbsLevel.Add(frame.AbsLevel);
+        _trace.ShockDeflLfMm.Add(Math.Round(frame.LfShockDeflMeters * 1000.0, 1));
+        _trace.ShockDeflRfMm.Add(Math.Round(frame.RfShockDeflMeters * 1000.0, 1));
+        _trace.ShockDeflLrMm.Add(Math.Round(frame.LrShockDeflMeters * 1000.0, 1));
+        _trace.ShockDeflRrMm.Add(Math.Round(frame.RrShockDeflMeters * 1000.0, 1));
         _trace.Flags.Add((byte)flags);
     }
 
