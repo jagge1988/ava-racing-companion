@@ -9,9 +9,12 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // Pflicht für Velopack: Verarbeitet Install-, Update- und Uninstall-Hooks
-        // noch bevor WPF oder Benutzerlogik startet.
-        VelopackApp.Build().Run();
+        // Pflicht für Velopack (nur bei Standalone-Installation, nicht bei MSIX / Microsoft Store):
+        // Verarbeitet Install-, Update- und Uninstall-Hooks noch bevor WPF startet.
+        if (!PackageRuntimeInfo.IsPackagedApp)
+        {
+            VelopackApp.Build().Run();
+        }
 
         using var singleInstanceMutex = new Mutex(
             initiallyOwned: true,

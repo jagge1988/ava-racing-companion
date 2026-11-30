@@ -105,6 +105,36 @@ jobs:
             --icon "src/AvaRacingCompanion.App/Assets/app.ico" `
             --outputDir "Releases"
 
+      - name: Pack Microsoft Store MSIX package
+        shell: pwsh
+        run: |
+          $numericVersion = ("${{ env.RELEASE_VERSION }}" -split '-')[0]
+          $parts = $numericVersion.Split('.')
+          while ($parts.Count -lt 3) { $parts += '0' }
+          $msixVersion = "$($parts[0]).$($parts[1]).$($parts[2]).0"
+
+          $stageDir = "msix-stage"
+          if (Test-Path $stageDir) { Remove-Item $stageDir -Recurse -Force }
+          New-Item -ItemType Directory -Path "$stageDir\Assets" -Force | Out-Null
+
+          Copy-Item -Path "publish\*" -Destination $stageDir -Recurse -Force
+          Copy-Item -Path "packaging\msix\Assets\*" -Destination "$stageDir\Assets" -Force
+
+          $manifest = Get-Content "packaging\msix\Package.appxmanifest" -Raw
+          $manifest = $manifest.Replace("__MSIX_VERSION__", $msixVersion)
+          Set-Content -Path "$stageDir\AppxManifest.xml" -Value $manifest -Encoding utf8NoBOM
+
+          $makeAppx = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe" |
+            Sort-Object FullName -Descending |
+            Select-Object -First 1 -ExpandProperty FullName
+
+          if (-not $makeAppx) {
+            throw "makeappx.exe nicht im Windows SDK gefunden."
+          }
+
+          Write-Host "Packing MSIX ($msixVersion) with $makeAppx ..."
+          & $makeAppx pack /d $stageDir /p "Releases\AvaRacingCompanion-${{ env.RELEASE_VERSION }}-x64.msix" /o
+
       - name: Sign Velopack Setup.exe with Azure Trusted Signing (optional)
         if: ${{ vars.SIGNING_PROVIDER == 'azure' }}
         uses: azure/trusted-signing-action@v2
@@ -151,6 +181,7 @@ jobs:
         with:
           subject-path: |
             Releases/*-Setup.exe
+            Releases/*.msix
             Releases/*.nupkg
             Releases/releases.win.json
             Releases/SHA256SUMS.txt

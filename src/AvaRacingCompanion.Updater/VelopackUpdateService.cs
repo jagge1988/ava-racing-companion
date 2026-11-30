@@ -43,6 +43,15 @@ public sealed class VelopackUpdateService : IUpdateService
         await _checkLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
+            if (PackageRuntimeInfo.IsPackagedApp)
+            {
+                return new UpdateCheckResult(
+                    Status: UpdateCheckStatus.UpToDate,
+                    CurrentVersion: _currentVersion,
+                    ReleaseUrl: AppInfo.GitHubReleasesUrl,
+                    Message: $"v{_currentVersion} – Installiert über den Microsoft Store (Updates laufen automatisch über den Store).");
+            }
+
             if (!_updateManager.IsInstalled)
             {
                 return new UpdateCheckResult(
