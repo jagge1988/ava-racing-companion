@@ -5,7 +5,6 @@
     <RootNamespace>AvaRacingCompanion.App</RootNamespace>
     <AssemblyName>AvaRacingCompanion</AssemblyName>
     <UseWPF>true</UseWPF>
-    <UseWindowsForms>true</UseWindowsForms>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <StartupObject>AvaRacingCompanion.App.Program</StartupObject>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
