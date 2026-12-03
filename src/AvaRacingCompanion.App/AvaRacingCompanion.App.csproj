@@ -10,6 +10,7 @@
     <StartupObject>AvaRacingCompanion.App.Program</StartupObject>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <SatelliteResourceLanguages>de;en</SatelliteResourceLanguages>
   </PropertyGroup>
 
   <ItemGroup>

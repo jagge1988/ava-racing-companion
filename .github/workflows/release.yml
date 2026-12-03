@@ -53,7 +53,11 @@ jobs:
             -r win-x64 `
             --self-contained true `
             -p:Version=${{ env.RELEASE_VERSION }} `
+            -p:PublishSingleFile=true `
+            -p:EnableCompressionInSingleFile=true `
             -p:PublishReadyToRun=false `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
             -o publish
 
       # ------------------------------------------------------------------
