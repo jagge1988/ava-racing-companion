@@ -1,4 +1,5 @@
 using AvaRacingCompanion.Core.Config;
+using AvaRacingCompanion.Core.Logging;
 using AvaRacingCompanion.Core.Versioning;
 using Velopack;
 using Velopack.Sources;
@@ -7,29 +8,50 @@ namespace AvaRacingCompanion.Updater;
 
 /// <summary>
 /// Velopack-basierter Updater gegen öffentliche GitHub Releases.
-/// Im Modus <see cref="UpdateBehavior.NotifyOnly"/> werden ausschließlich
-/// Release-Metadaten abgefragt – es erfolgt kein Download von Binärdateien.
+/// In Microsoft-Store-/MSIX-Installationen wird Velopack bewusst nicht initialisiert,
+/// da Updates dort automatisch über den Microsoft Store laufen.
 /// </summary>
 public sealed class VelopackUpdateService : IUpdateService
 {
-    private readonly UpdateManager _updateManager;
+    private readonly UpdateManager? _updateManager;
     private readonly string _currentVersion;
+    private readonly bool _isPackagedApp;
     private readonly SemaphoreSlim _checkLock = new(1, 1);
 
     private UpdateInfo? _pendingUpdate;
 
-    public VelopackUpdateService(string? repositoryUrl = null, string? currentVersion = null)
+    public VelopackUpdateService(
+        string? repositoryUrl = null,
+        string? currentVersion = null,
+        bool? isPackagedAppOverride = null)
     {
-        var repoUrl = string.IsNullOrWhiteSpace(repositoryUrl)
-            ? AppInfo.GitHubRepositoryUrl
-            : repositoryUrl;
-
-        var source = new GithubSource(repoUrl, accessToken: null, prerelease: false);
-        _updateManager = new UpdateManager(source);
+        _isPackagedApp = isPackagedAppOverride ?? PackageRuntimeInfo.IsPackagedApp;
         _currentVersion = currentVersion ?? AppInfo.GetCurrentVersion();
+
+        if (_isPackagedApp)
+        {
+            _updateManager = null;
+            return;
+        }
+
+        try
+        {
+            var repoUrl = string.IsNullOrWhiteSpace(repositoryUrl)
+                ? AppInfo.GitHubRepositoryUrl
+                : repositoryUrl;
+
+            var source = new GithubSource(repoUrl, accessToken: null, prerelease: false);
+            _updateManager = new UpdateManager(source);
+        }
+        catch (Exception ex)
+        {
+            // Z. B. wenn VelopackLocator in einem lokalen Dev-Build nicht gesetzt wurde
+            AppLogger.Shared.Warn("Updater", $"Velopack UpdateManager nicht initialisiert: {ex.Message}");
+            _updateManager = null;
+        }
     }
 
-    public bool IsInstalledViaVelopack => _updateManager.IsInstalled;
+    public bool IsInstalledViaVelopack => _updateManager?.IsInstalled == true;
 
     public bool HasPendingUpdate => _pendingUpdate is not null;
 
@@ -43,7 +65,7 @@ public sealed class VelopackUpdateService : IUpdateService
         await _checkLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
-            if (PackageRuntimeInfo.IsPackagedApp)
+            if (_isPackagedApp)
             {
                 return new UpdateCheckResult(
                     Status: UpdateCheckStatus.UpToDate,
@@ -52,7 +74,7 @@ public sealed class VelopackUpdateService : IUpdateService
                     Message: $"v{_currentVersion} – Installiert über den Microsoft Store (Updates laufen automatisch über den Store).");
             }
 
-            if (!_updateManager.IsInstalled)
+            if (_updateManager is null || !_updateManager.IsInstalled)
             {
                 return new UpdateCheckResult(
                     Status: UpdateCheckStatus.NotInstalledViaVelopack,
@@ -117,7 +139,7 @@ public sealed class VelopackUpdateService : IUpdateService
 
     public void ApplyPendingUpdateAndRestart()
     {
-        if (_pendingUpdate is null)
+        if (_updateManager is null || _pendingUpdate is null)
         {
             return;
         }
@@ -127,7 +149,7 @@ public sealed class VelopackUpdateService : IUpdateService
 
     public void ApplyPendingUpdateOnExit()
     {
-        if (_pendingUpdate is null)
+        if (_updateManager is null || _pendingUpdate is null)
         {
             return;
         }

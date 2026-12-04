@@ -28,6 +28,8 @@ public partial class App : WpfApplication
     private TrayIconManager? _trayIcon;
     private MainWindow? _mainWindow;
     private DispatcherTimer? _updateTimer;
+    private EventWaitHandle? _showWindowEvent;
+    private RegisteredWaitHandle? _showWindowWaitRegistration;
     private bool _isExiting;
 
     public App(bool startMinimized = false)
@@ -114,6 +116,8 @@ public partial class App : WpfApplication
 
         _telemetryCoordinator.Start(_settings, _deviceToken);
 
+        RegisterShowWindowSignal();
+
         if (!_startMinimized)
         {
             ShowMainWindow();
@@ -121,6 +125,30 @@ public partial class App : WpfApplication
 
         StartPeriodicUpdateChecks();
         _ = RunStartupUpdateCheckAsync();
+    }
+
+    private void RegisterShowWindowSignal()
+    {
+        try
+        {
+            _showWindowEvent = new EventWaitHandle(false, EventResetMode.AutoReset, Program.ShowWindowEventName);
+            _showWindowWaitRegistration = ThreadPool.RegisterWaitForSingleObject(
+                _showWindowEvent,
+                (_, _) =>
+                {
+                    if (!_isExiting)
+                    {
+                        Dispatcher.Invoke(ShowMainWindow);
+                    }
+                },
+                null,
+                Timeout.Infinite,
+                executeOnlyOnce: false);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Shared.Warn("App", $"ShowWindow-Signal konnte nicht registriert werden: {ex.Message}");
+        }
     }
 
     private void ShowMainWindow()
@@ -297,6 +325,8 @@ public partial class App : WpfApplication
 
         _isExiting = true;
         _updateTimer?.Stop();
+        _showWindowWaitRegistration?.Unregister(null);
+        _showWindowEvent?.Dispose();
         _telemetryCoordinator.Dispose();
         _trayIcon?.Dispose();
         _updateService.ApplyPendingUpdateAndRestart();
@@ -311,6 +341,8 @@ public partial class App : WpfApplication
 
         _isExiting = true;
         _updateTimer?.Stop();
+        _showWindowWaitRegistration?.Unregister(null);
+        _showWindowEvent?.Dispose();
         _telemetryCoordinator.Dispose();
 
         if (_updateService.HasPendingUpdate)

@@ -17,5 +17,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AvaRacingCompanion.Core\AvaRacingCompanion.Core.csproj" />
+    <ProjectReference Include="..\..\src\AvaRacingCompanion.Updater\AvaRacingCompanion.Updater.csproj" />
   </ItemGroup>
 </Project>
